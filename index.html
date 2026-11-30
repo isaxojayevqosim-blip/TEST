@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matematik Test</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg1: #0f0c29;
+    --bg2: #302b63;
+    --bg3: #24243e;
+    --glass: rgba(255, 255, 255, 0.08);
+    --glass-border: rgba(255, 255, 255, 0.18);
+    --text: #ffffff;
+    --muted: rgba(255, 255, 255, 0.7);
+    --green: #22c55e;
+    --red: #ef4444;
+    --gold: #fbbf24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Nunito", "Segoe UI", Arial, sans-serif;
+    min-height: 100vh;
+    color: var(--text);
+    background: linear-gradient(-45deg, var(--bg1), var(--bg2), #1a1a4e, var(--bg3));
+    background-size: 400% 400%;
+    animation: bgMove 18s ease infinite;
+    overflow-x: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px 16px;
+  }
+  @keyframes bgMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Suzuvchi matematik belgilar */
+  .floating { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .floating span {
+    position: absolute;
+    bottom: -60px;
+    color: rgba(255, 255, 255, 0.08);
+    font-weight: 900;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    from { transform: translateY(0) rotate(0deg); }
+    to { transform: translateY(-115vh) rotate(360deg); }
+  }
+
+  .container { width: 100%; max-width: 860px; position: relative; z-index: 1; }
+  .card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-radius: 28px;
+    padding: 34px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+    animation: fadeIn .45s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+  /* MENYU */
+  .logo {
+    width: 84px; height: 84px; margin: 0 auto 14px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #f472b6, #8b5cf6, #3b82f6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px;
+    box-shadow: 0 10px 30px rgba(139, 92, 246, 0.5);
+    animation: bounce 3s ease-in-out infinite;
+  }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  h1 {
+    text-align: center;
+    font-size: 40px;
+    font-weight: 900;
+    background: linear-gradient(90deg, #fde68a, #f472b6, #a78bfa, #60a5fa);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 6px;
+  }
+  .subtitle { text-align: center; color: var(--muted); margin-bottom: 30px; font-size: 17px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+  }
+  .grade-btn {
+    position: relative;
+    border: none;
+    border-radius: 22px;
+    padding: 22px 12px 18px;
+    color: #fff;
+    cursor: pointer;
+    font-family: inherit;
+    overflow: hidden;
+    transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+  .grade-btn::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform .6s;
+  }
+  .grade-btn:hover { transform: translateY(-6px) scale(1.03); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45); }
+  .grade-btn:hover::after { transform: translateX(100%); }
+  .grade-btn .num { display: block; font-size: 42px; font-weight: 900; line-height: 1; text-shadow: 0 3px 8px rgba(0,0,0,.25); }
+  .grade-btn .lbl { display: block; font-size: 16px; font-weight: 700; margin-top: 4px; opacity: .95; }
+  .grade-btn .rec {
+    display: inline-block;
+    margin-top: 10px;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  /* O'YIN */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 18px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .record-box {
+    background: linear-gradient(135deg, rgba(251,191,36,.25), rgba(245,158,11,.15));
+    border: 1px solid rgba(251,191,36,.6);
+    color: #fde68a;
+  }
+  .score-box {
+    background: linear-gradient(135deg, rgba(34,197,94,.25), rgba(16,185,129,.15));
+    border: 1px solid rgba(34,197,94,.6);
+    color: #bbf7d0;
+  }
+  .grade-title {
+    font-size: 26px; font-weight: 900;
+    background: linear-gradient(90deg, #fde68a, #f472b6, #a78bfa);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .right-stats { display: flex; gap: 12px; align-items: center; }
+  .lives { font-size: 26px; letter-spacing: 3px; }
+  .lives.shake { animation: shake .45s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%,60% { transform: translateX(-8px); }
+    40%,80% { transform: translateX(8px); }
+  }
+  .pop { animation: pop .4s; }
+  @keyframes pop { 50% { transform: scale(1.3); } }
+
+  .progress-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; color: var(--muted); font-size: 14px; }
+
+  .question {
+    background: linear-gradient(135deg, rgba(99,102,241,.35), rgba(236,72,153,.25));
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 24px;
+    padding: 40px 18px;
+    text-align: center;
+    font-size: 42px;
+    font-weight: 900;
+    margin-bottom: 24px;
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.35;
+    text-shadow: 0 3px 12px rgba(0,0,0,.3);
+    animation: fadeIn .35s ease;
+  }
+  .question.text { font-size: 28px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .opt {
+    font-family: inherit;
+    border: 2px solid rgba(255,255,255,.2);
+    background: rgba(255,255,255,.07);
+    color: #fff;
+    border-radius: 18px;
+    padding: 20px;
+    font-size: 26px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all .18s;
+  }
+  .opt:hover:not(:disabled) {
+    background: rgba(255,255,255,.16);
+    border-color: #a78bfa;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(167,139,250,.35);
+  }
+  .opt.correct {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    border-color: #4ade80;
+    box-shadow: 0 0 25px rgba(34,197,94,.6);
+    animation: pop .4s;
+  }
+  .opt.wrong {
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    border-color: #f87171;
+    animation: shake .4s;
+  }
+  .opt:disabled { cursor: default; }
+  .opt:disabled:not(.correct):not(.wrong) { opacity: .5; }
+  .feedback { text-align: center; height: 34px; margin-top: 18px; font-size: 22px; font-weight: 800; }
+
+  .small-menu {
+    font-family: inherit;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.2);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 8px 18px;
+    cursor: pointer;
+    font-size: 14px; font-weight: 700;
+    transition: all .2s;
+  }
+  .small-menu:hover { background: rgba(255,255,255,.2); color: #fff; }
+
+  /* O'YIN TUGADI */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(5, 5, 20, 0.7);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 10;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    background: linear-gradient(160deg, #2e2a6b, #1c1a40);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 28px;
+    padding: 36px 30px;
+    width: 100%;
+    max-width: 500px;
+    text-align: center;
+    box-shadow: 0 30px 70px rgba(0,0,0,.6);
+    animation: modalIn .4s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes modalIn { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal .big-emoji { font-size: 64px; margin-bottom: 6px; }
+  .modal h2 { font-size: 34px; font-weight: 900; margin-bottom: 18px; color: #fca5a5; }
+  .result-row { display: flex; gap: 14px; justify-content: center; margin-bottom: 10px; }
+  .result-box {
+    flex: 1;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 18px;
+    padding: 16px 10px;
+  }
+  .result-box .label { color: var(--muted); font-size: 14px; font-weight: 700; }
+  .result-box .value { font-size: 36px; font-weight: 900; }
+  .result-box.gold .value { color: var(--gold); }
+  .result-box.green .value { color: #4ade80; }
+  .new-record {
+    color: var(--gold); font-weight: 900; font-size: 22px; margin-top: 8px;
+    animation: glow 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes glow { from { text-shadow: 0 0 6px rgba(251,191,36,.4); } to { text-shadow: 0 0 20px rgba(251,191,36,1); } }
+  .modal-btns {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 26px;
+  }
+  .modal-btns button {
+    font-family: inherit;
+    flex: 1;
+    border: none;
+    border-radius: 16px;
+    padding: 16px 10px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .modal-btns button:hover { transform: translateY(-3px); }
+  .btn-menu { background: linear-gradient(135deg, #64748b, #475569); box-shadow: 0 8px 20px rgba(71,85,105,.5); }
+  .btn-retry { background: linear-gradient(135deg, #22c55e, #059669); box-shadow: 0 8px 20px rgba(34,197,94,.45); }
+
+  /* Konfetti */
+  .confetti {
+    position: fixed; top: -12px; width: 10px; height: 14px; z-index: 20;
+    pointer-events: none; border-radius: 2px;
+    animation: fall linear forwards;
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: .8; } }
+
+  /* TIL TANLASH */
+  .lang-card { max-width: 520px; margin: 40px auto 0; text-align: center; }
+  .lang-title { font-size: 26px; font-weight: 900; margin: 6px 0 4px; }
+  .lang-sub { color: var(--muted); margin-bottom: 26px; font-size: 16px; }
+  .lang-btns { display: flex; flex-direction: column; gap: 16px; }
+  .lang-btn {
+    font-family: inherit;
+    display: flex; align-items: center; gap: 16px;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 20px;
+    padding: 18px 22px;
+    font-size: 22px; font-weight: 800;
+    color: #fff; cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .lang-btn .flag { font-size: 38px; }
+  .lang-btn .arrow { margin-left: auto; opacity: .8; }
+  .lang-btn:hover { transform: translateY(-4px) scale(1.02); }
+  .lang-uz { background: linear-gradient(135deg, #0ea5e9, #22c55e); box-shadow: 0 10px 25px rgba(14,165,233,.4); }
+  .lang-ru { background: linear-gradient(135deg, #6366f1, #ef4444); box-shadow: 0 10px 25px rgba(99,102,241,.4); }
+  .change-lang { display: block; margin: 26px auto 0; }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 560px) {
+    .card { padding: 22px 16px; }
+    h1 { font-size: 30px; }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .question { font-size: 30px; padding: 28px 12px; min-height: 120px; }
+    .question.text { font-size: 20px; }
+    .opt { font-size: 20px; padding: 16px 8px; }
+    .topbar { justify-content: center; }
+    .pill { font-size: 15px; padding: 8px 14px; }
+    .lives { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="floating" id="floating"></div>
+
+<div class="container">
+
+  <!-- TIL TANLASH -->
+  <div id="langScreen" class="card lang-card">
+    <div class="logo">🧮</div>
+    <h1>Matematik Test</h1>
+    <div class="lang-title">Tilni tanlang / Выберите язык</div>
+    <p class="lang-sub">🌐</p>
+    <div class="lang-btns">
+      <button class="lang-btn lang-uz" onclick="chooseLang('uz')"><span class="flag">🇺🇿</span> O'zbekcha <span class="arrow">➜</span></button>
+      <button class="lang-btn lang-ru" onclick="chooseLang('ru')"><span class="flag">🇷🇺</span> Русский <span class="arrow">➜</span></button>
+    </div>
+  </div>
+
+  <!-- MENYU -->
+  <div id="menu" class="card hidden">
+    <div class="logo">🧮</div>
+    <h1 data-i18n="title">Matematik Test</h1>
+    <p class="subtitle" data-i18n="subtitle">Sinfingizni tanlang va bilimingizni sinab ko'ring! ✨</p>
+    <div class="grid" id="gradeGrid"></div>
+    <button class="small-menu change-lang" onclick="showLang()" data-i18n="changeLang">🌐 Tilni o'zgartirish</button>
+  </div>
+
+  <!-- O'YIN -->
+  <div id="game" class="card hidden">
+    <div class="topbar">
+      <div class="pill record-box">🏆 <span data-i18n="record">Rekord</span>: <span id="record">0</span></div>
+      <div class="grade-title" id="gradeTitle">1-sinf</div>
+      <div class="right-stats">
+        <div class="lives" id="lives">❤️❤️❤️</div>
+        <div class="pill score-box">⭐ <span id="score">0</span></div>
+      </div>
+    </div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="small-menu" onclick="goMenu()" data-i18n="menuSmall">⬅ Menyu</button>
+    </div>
+  </div>
+</div>
+
+<!-- O'YIN TUGADI OYNASI -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="big-emoji" id="bigEmoji">💔</div>
+    <h2 data-i18n="gameOver">O'yin tugadi!</h2>
+    <div class="result-row">
+      <div class="result-box green"><div class="label" data-i18n="yourScore">Ballingiz</div><div class="value" id="finalScore">0</div></div>
+      <div class="result-box gold"><div class="label" data-i18n="record">Rekord</div><div class="value" id="finalRecord">0</div></div>
+    </div>
+    <p class="new-record hidden" id="newRecord" data-i18n="newRecord">🎉 Yangi rekord!</p>
+    <div class="modal-btns">
+      <button class="btn-menu" onclick="goMenu()" data-i18n="toMenu">🏠 Menyuga qaytish</button>
+      <button class="btn-retry" onclick="startGame(currentGrade)" data-i18n="retry">🔄 Qayta o'ynash</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- Fon: suzuvchi belgilar ---------- */
+(function () {
+  const sym = ["+", "−", "×", "÷", "=", "π", "√", "∑", "%", "∞", "x²", "∫", "7", "3", "9"];
+  const f = document.getElementById("floating");
+  for (let i = 0; i < 22; i++) {
+    const s = document.createElement("span");
+    s.textContent = sym[i % sym.length];
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.fontSize = 24 + Math.random() * 46 + "px";
+    s.style.animationDuration = 14 + Math.random() * 20 + "s";
+    s.style.animationDelay = -Math.random() * 30 + "s";
+    f.appendChild(s);
+  }
+})();
+
+/* ---------- Tillar ---------- */
+let lang = "uz";
+const I18N = {
+  uz: {
+    title: "Matematik Test",
+    subtitle: "Sinfingizni tanlang va bilimingizni sinab ko'ring! ✨",
+    changeLang: "🌐 Tilni o'zgartirish",
+    record: "Rekord",
+    menuSmall: "⬅ Menyu",
+    gameOver: "O'yin tugadi!",
+    yourScore: "Ballingiz",
+    newRecord: "🎉 Yangi rekord!",
+    toMenu: "🏠 Menyuga qaytish",
+    retry: "🔄 Qayta o'ynash",
+    grade: "sinf",
+    gradeTitle: g => `${g}-sinf`,
+    correct: ["✅ To'g'ri! +1 ball", "🔥 Zo'r! +1 ball", "⭐ Barakalla! +1 ball", "💪 Ajoyib! +1 ball"],
+    wrong: "❌ Noto'g'ri!",
+    rectSides: (a, b) => `To'rtburchak tomonlari ${a} va ${b}.`,
+    perimeter: "Perimetri = ?",
+    area: "Yuzi = ?",
+    percent: (n, pc) => `${n} ning ${pc}% i = ?`,
+    posRoot: "Musbat ildiz x = ?",
+    discr: "Diskriminant D = ?",
+    bigRoot: "Katta ildizni toping",
+    arith: "Arifmetik progressiya:",
+    geom: "Geometrik progressiya:",
+    radian: "radian"
+  },
+  ru: {
+    title: "Математический тест",
+    subtitle: "Выберите класс и проверьте свои знания! ✨",
+    changeLang: "🌐 Сменить язык",
+    record: "Рекорд",
+    menuSmall: "⬅ Меню",
+    gameOver: "Игра окончена!",
+    yourScore: "Ваши очки",
+    newRecord: "🎉 Новый рекорд!",
+    toMenu: "🏠 Вернуться в меню",
+    retry: "🔄 Играть снова",
+    grade: "класс",
+    gradeTitle: g => `${g} класс`,
+    correct: ["✅ Правильно! +1 очко", "🔥 Отлично! +1 очко", "⭐ Молодец! +1 очко", "💪 Супер! +1 очко"],
+    wrong: "❌ Неправильно!",
+    rectSides: (a, b) => `Стороны прямоугольника ${a} и ${b}.`,
+    perimeter: "Периметр = ?",
+    area: "Площадь = ?",
+    percent: (n, pc) => `${pc}% от ${n} = ?`,
+    posRoot: "Положительный корень x = ?",
+    discr: "Дискриминант D = ?",
+    bigRoot: "Найдите больший корень",
+    arith: "Арифметическая прогрессия:",
+    geom: "Геометрическая прогрессия:",
+    radian: "радиан"
+  }
+};
+const T = () => I18N[lang];
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = T().title;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const v = T()[el.dataset.i18n];
+    if (typeof v === "string") el.textContent = v;
+  });
+}
+function chooseLang(l) {
+  lang = l;
+  applyLang();
+  document.getElementById("langScreen").classList.add("hidden");
+  goMenu();
+}
+function showLang() {
+  document.getElementById("menu").classList.add("hidden");
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("langScreen").classList.remove("hidden");
+}
+
+/* ---------- Yordamchi funksiyalar ---------- */
+const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[R(0, arr.length - 1)];
+const shuffle = arr => {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = R(0, i);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+};
+const p = v => v < 0 ? `(${v})` : `${v}`;
+const sign = v => v >= 0 ? `+ ${v}` : `− ${Math.abs(v)}`;
+
+function opts(ans, cands) {
+  const a = String(ans);
+  const s = [a];
+  for (const c of shuffle(cands.map(String))) {
+    if (!s.includes(c)) s.push(c);
+    if (s.length === 4) break;
+  }
+  let k = 1;
+  while (s.length < 4) {
+    const n = Number(a);
+    const v = isNaN(n) ? a + "·" + k : String(n + k * 3);
+    if (!s.includes(v)) s.push(v);
+    k++;
+  }
+  return shuffle(s);
+}
+function near(a, spread = 4, allowNeg = false) {
+  const c = [];
+  for (let i = 1; i <= spread; i++) c.push(a + i, a - i);
+  c.push(a + 10, a - 10);
+  return c.filter(v => allowNeg || v >= 0);
+}
+const mk = (q, a, cands, text = false) => ({ q, a: String(a), o: opts(a, cands), text });
+
+function poly(a, b, c) {
+  let s = (a === 1 ? "" : a === -1 ? "−" : a) + "x²";
+  if (b) s += ` ${b > 0 ? "+" : "−"} ${Math.abs(b) === 1 ? "" : Math.abs(b)}x`;
+  if (c) s += ` ${sign(c)}`;
+  return s;
+}
+
+/* ---------- Har bir sinf uchun savollar ---------- */
+const generators = {
+  1: () => {
+    let a = R(1, 10), b = R(1, 10);
+    if (Math.random() < .5) return mk(`${a} + ${b} = ?`, a + b, near(a + b, 3));
+    if (a < b) [a, b] = [b, a];
+    return mk(`${a} − ${b} = ?`, a - b, near(a - b, 3));
+  },
+  2: () => {
+    const t = R(1, 3);
+    if (t === 1) { const a = R(10, 60), b = R(5, 39); return mk(`${a} + ${b} = ?`, a + b, near(a + b)); }
+    if (t === 2) { const a = R(30, 99), b = R(5, a - 1); return mk(`${a} − ${b} = ?`, a - b, near(a - b)); }
+    const a = R(2, 5), b = R(1, 10); return mk(`${a} × ${b} = ?`, a * b, near(a * b, 3));
+  },
+  3: () => {
+    const t = R(1, 3);
+    if (t === 1) { const a = R(2, 10), b = R(2, 10); return mk(`${a} × ${b} = ?`, a * b, [...near(a * b, 3), a * (b + 1), a * (b - 1)]); }
+    if (t === 2) { const b = R(2, 10), c = R(2, 10); return mk(`${b * c} : ${b} = ?`, c, near(c, 3)); }
+    const a = R(100, 500), b = R(100, 499); return mk(`${a} + ${b} = ?`, a + b, [...near(a + b, 2), a + b + 100, a + b - 100]);
+  },
+  4: () => {
+    const t = R(1, 4);
+    if (t === 1) { const a = R(12, 99), b = R(2, 9); return mk(`${a} × ${b} = ?`, a * b, [...near(a * b, 3), a * b + b, a * b - b]); }
+    if (t === 2) { const b = R(2, 9), c = R(12, 120); return mk(`${b * c} : ${b} = ?`, c, near(c, 3)); }
+    if (t === 3) { const a = R(3, 9), b = R(3, 9), c = R(1, 20); return mk(`${a} × ${b} − ${c} = ?`, a * b - c, near(a * b - c, 3)); }
+    const a = R(3, 20), b = R(3, 20);
+    return mk(`${T().rectSides(a, b)}<br>${T().perimeter}`, 2 * (a + b), [a + b, a * b, 2 * (a + b) + 2, 2 * (a + b) - 2], true);
+  },
+  5: () => {
+    const t = R(1, 4);
+    if (t === 1) {
+      const d = R(4, 12), x = R(1, d - 2), y = R(1, d - 1 - x);
+      return mk(`${x}/${d} + ${y}/${d} = ?`, `${x + y}/${d}`,
+        [`${x + y}/${2 * d}`, `${x + y + 1}/${d}`, `${Math.abs(x - y)}/${d}`, `${x * y}/${d}`, `${x + y - 1}/${d}`]);
+    }
+    if (t === 2) {
+      const a = R(10, 99), b = R(10, 99), s = a + b;
+      const f = v => (v / 10).toFixed(1);
+      return mk(`${f(a)} + ${f(b)} = ?`, f(s), [f(s + 1), f(s - 1), f(s + 10), f(s - 10)]);
+    }
+    if (t === 3) { const a = R(2, 20), b = R(2, 9), c = R(2, 9); return mk(`${a} + ${b} × ${c} = ?`, a + b * c, [(a + b) * c, a * b + c, ...near(a + b * c, 2)]); }
+    const a = R(3, 15), b = R(3, 15);
+    return mk(`${T().rectSides(a, b)}<br>${T().area}`, a * b, [2 * (a + b), a + b, ...near(a * b, 3)], true);
+  },
+  6: () => {
+    const t = R(1, 3);
+    if (t === 1) { const a = R(-20, 20), b = R(-20, 20); return mk(`${a} + ${p(b)} = ?`, a + b, [a - b, -(a + b), ...near(a + b, 3, true)]); }
+    if (t === 2) {
+      const pc = pick([10, 20, 25, 50, 75]), n = R(1, 20) * 20;
+      return mk(T().percent(n, pc), n * pc / 100, [n * pc / 10, n - n * pc / 100, ...near(n * pc / 100, 5)], true);
+    }
+    const a = R(-9, 9) || 2, b = R(-9, 9) || -3;
+    return mk(`${p(a)} × ${p(b)} = ?`, a * b, [-a * b, a + b, ...near(a * b, 3, true)]);
+  },
+  7: () => {
+    const t = R(1, 3);
+    if (t === 1) {
+      const a = R(2, 9), x = R(-10, 10), b = R(-20, 20), c = a * x + b;
+      return mk(`${a}x ${sign(b)} = ${c}<br>x = ?`, x, [-x, x + 1, x - 1, x + 2], true);
+    }
+    if (t === 2) { const a = R(2, 5), n = R(2, 4); return mk(`${a}<sup>${n}</sup> = ?`, a ** n, [a * n, a ** (n + 1), a ** (n - 1), a ** n + a]); }
+    const a = R(5, 30), b = R(1, a - 1);
+    return mk(`${a}² − ${b}² = ?`, a * a - b * b, [(a - b) ** 2, (a - b) * 2, ...near(a * a - b * b, 5)]);
+  },
+  8: () => {
+    const t = R(1, 3);
+    if (t === 1) { const n = R(2, 25); return mk(`√${n * n} = ?`, n, [n * 2, Math.floor(n * n / 2), ...near(n, 3)]); }
+    if (t === 2) {
+      const a = R(1, 4), b = R(-10, 10), c = R(-10, 10), D = b * b - 4 * a * c;
+      return mk(`${poly(a, b, c)} = 0<br>${T().discr}`, D, [b * b + 4 * a * c, b * b - a * c, ...near(D, 4, true)], true);
+    }
+    const n = R(2, 15);
+    return mk(`x² = ${n * n}<br>${T().posRoot}`, n, [n * n / 2 | 0, n + 1, n - 1, 2 * n], true);
+  },
+  9: () => {
+    const t = R(1, 3);
+    if (t === 1) {
+      let r1 = R(-9, 9), r2 = R(-9, 9);
+      if (r1 === r2) r2 = r1 + R(1, 5);
+      const big = Math.max(r1, r2), small = Math.min(r1, r2);
+      return mk(`${poly(1, -(r1 + r2), r1 * r2)} = 0<br>${T().bigRoot}`, big, [small, -big, -small, r1 + r2, big + 1], true);
+    }
+    if (t === 2) {
+      const a1 = R(-10, 10), d = pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]), n = R(5, 15), an = a1 + (n - 1) * d;
+      return mk(`${T().arith}<br>a₁ = ${a1}, d = ${d}<br>a<sub>${n}</sub> = ?`, an, [a1 + n * d, a1 + (n - 2) * d, an + 1, an - 1, n * d], true);
+    }
+    const b1 = R(1, 5), q = R(2, 3), n = R(3, 6), bn = b1 * q ** (n - 1);
+    return mk(`${T().geom}<br>b₁ = ${b1}, q = ${q}<br>b<sub>${n}</sub> = ?`, bn, [b1 * q ** n, bn / q, b1 * q * n, bn + b1], true);
+  },
+  10: () => {
+    const t = R(1, 3);
+    if (t === 1) {
+      const table = [["sin 30°", "1/2"], ["sin 45°", "√2/2"], ["sin 60°", "√3/2"], ["cos 0°", "1"], ["cos 60°", "1/2"],
+        ["cos 30°", "√3/2"], ["tg 45°", "1"], ["tg 60°", "√3"], ["tg 30°", "√3/3"], ["sin 90°", "1"], ["cos 90°", "0"], ["sin 0°", "0"]];
+      const pool = ["0", "1/2", "√2/2", "√3/2", "1", "√3", "√3/3", "2"];
+      const [q, a] = pick(table);
+      return mk(`${q} = ?`, a, pool);
+    }
+    if (t === 2) {
+      const b = pick([2, 3, 5, 10]), k = R(1, b === 2 ? 6 : 4);
+      return mk(`log<sub>${b}</sub> ${b ** k} = ?`, k, [k + 1, k - 1, b * k, b ** k / b]);
+    }
+    const list = [["π/6", 30], ["π/4", 45], ["π/3", 60], ["π/2", 90], ["2π/3", 120], ["π", 180]];
+    const [r, d] = pick(list);
+    return mk(`${r} ${T().radian} = ? °`, d, [30, 45, 60, 90, 120, 180, 360], true);
+  },
+  11: () => {
+    const t = R(1, 4);
+    if (t === 1) {
+      const a = R(1, 6), n = R(2, 4), x0 = R(1, 3), ans = a * n * x0 ** (n - 1);
+      const f = (a === 1 ? "" : a) + "x" + `<sup>${n}</sup>`;
+      return mk(`f(x) = ${f}<br>f′(${x0}) = ?`, ans, [a * x0 ** n, a * n * x0 ** n, a * x0 ** (n - 1), ans + a], true);
+    }
+    if (t === 2) {
+      const k = R(1, 6);
+      return mk(`∫<sub>0</sub><sup>${k}</sup> 2x dx = ?`, k * k, [2 * k, k * k / 2 | 0, 2 * k * k, k * k + 1]);
+    }
+    if (t === 3) {
+      const k = R(1, 9);
+      return mk(`ln e<sup>${k}</sup> = ?`, k, [k + 1, k - 1, 0, 2 * k, 1]);
+    }
+    const a = R(1, 9);
+    return mk(`lim<sub>x→${a}</sub> (x² − ${a * a}) / (x − ${a}) = ?`, 2 * a, [a, a * a, 0, 2 * a + 1], true);
+  }
+};
+
+/* ---------- Rekordlar (brauzerda saqlanadi) ---------- */
+let records = {};
+try { records = JSON.parse(localStorage.getItem("mathRecords")) || {}; } catch (e) { records = {}; }
+function saveRecords() { try { localStorage.setItem("mathRecords", JSON.stringify(records)); } catch (e) {} }
+
+/* ---------- Menyu ---------- */
+const gradients = [
+  "linear-gradient(135deg,#ff6a88,#ff99ac)",
+  "linear-gradient(135deg,#f6d365,#fda085)",
+  "linear-gradient(135deg,#f093fb,#f5576c)",
+  "linear-gradient(135deg,#43e97b,#38f9d7)",
+  "linear-gradient(135deg,#4facfe,#00f2fe)",
+  "linear-gradient(135deg,#fa709a,#fee140)",
+  "linear-gradient(135deg,#667eea,#764ba2)",
+  "linear-gradient(135deg,#30cfd0,#330867)",
+  "linear-gradient(135deg,#ff9a44,#fc6076)",
+  "linear-gradient(135deg,#11998e,#38ef7d)",
+  "linear-gradient(135deg,#8e2de2,#4a00e0)"
+];
+function renderMenu() {
+  const g = document.getElementById("gradeGrid");
+  g.innerHTML = "";
+  for (let i = 1; i <= 11; i++) {
+    const b = document.createElement("button");
+    b.className = "grade-btn";
+    b.style.background = gradients[i - 1];
+    b.innerHTML = `<span class="num">${i}</span><span class="lbl">${T().grade}</span><span class="rec">🏆 ${T().record}: ${records[i] || 0}</span>`;
+    b.onclick = () => startGame(i);
+    g.appendChild(b);
+  }
+}
+
+/* ---------- O'yin ---------- */
+let currentGrade = 1, score = 0, lives = 3, current = null, locked = false, startRecord = 0;
+
+function startGame(grade) {
+  currentGrade = grade;
+  score = 0;
+  lives = 3;
+  startRecord = records[grade] || 0;
+  document.getElementById("overlay").classList.remove("show");
+  document.getElementById("menu").classList.add("hidden");
+  const game = document.getElementById("game");
+  game.classList.remove("hidden");
+  game.style.animation = "none"; void game.offsetWidth; game.style.animation = "";
+  document.getElementById("gradeTitle").textContent = T().gradeTitle(grade);
+  updateHUD();
+  nextQuestion();
+}
+
+function updateHUD() {
+  document.getElementById("score").textContent = score;
+  document.getElementById("record").textContent = records[currentGrade] || 0;
+  document.getElementById("lives").textContent = "❤️".repeat(lives) + "🖤".repeat(3 - lives);
+}
+
+function animate(id, cls) {
+  const el = document.getElementById(id);
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+}
+
+function nextQuestion() {
+  locked = false;
+  current = generators[currentGrade]();
+  const qEl = document.getElementById("question");
+  qEl.innerHTML = current.q;
+  qEl.classList.toggle("text", !!current.text);
+  qEl.style.animation = "none"; void qEl.offsetWidth; qEl.style.animation = "";
+  document.getElementById("feedback").textContent = "";
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+  current.o.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = o;
+    b.onclick = () => answer(b, o);
+    box.appendChild(b);
+  });
+}
+
+function answer(btn, val) {
+  if (locked) return;
+  locked = true;
+  const all = document.querySelectorAll(".opt");
+  all.forEach(b => b.disabled = true);
+  const fb = document.getElementById("feedback");
+  const ok = val === current.a;
+
+  if (ok) {
+    btn.classList.add("correct");
+    score++;
+    fb.style.color = "#4ade80";
+    fb.textContent = pick(T().correct);
+    animate("score", "pop");
+  } else {
+    btn.classList.add("wrong");
+    current.o.forEach((o, i) => { if (o === current.a) all[i].classList.add("correct"); });
+    lives--;
+    fb.style.color = "#f87171";
+    fb.textContent = T().wrong;
+    animate("lives", "shake");
+  }
+
+  if (score > (records[currentGrade] || 0)) {
+    records[currentGrade] = score;
+    saveRecords();
+  }
+  updateHUD();
+
+  setTimeout(() => {
+    if (lives <= 0) gameOver();
+    else nextQuestion();
+  }, ok ? 700 : 1400);
+}
+
+function confetti() {
+  const cols = ["#f472b6", "#fbbf24", "#4ade80", "#60a5fa", "#a78bfa", "#f87171"];
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = pick(cols);
+    c.style.animationDuration = 2 + Math.random() * 2.5 + "s";
+    c.style.animationDelay = Math.random() * .6 + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5500);
+  }
+}
+
+function gameOver() {
+  const isNew = score > startRecord;
+  document.getElementById("finalScore").textContent = score;
+  document.getElementById("finalRecord").textContent = records[currentGrade] || 0;
+  document.getElementById("newRecord").classList.toggle("hidden", !isNew);
+  document.getElementById("bigEmoji").textContent = isNew ? "🏆" : "💔";
+  document.getElementById("overlay").classList.add("show");
+  if (isNew) confetti();
+}
+
+function goMenu() {
+  document.getElementById("overlay").classList.remove("show");
+  document.getElementById("game").classList.add("hidden");
+  const menu = document.getElementById("menu");
+  menu.classList.remove("hidden");
+  menu.style.animation = "none"; void menu.offsetWidth; menu.style.animation = "";
+  renderMenu();
+}
+
+// Boshlanishida til tanlash oynasi ko'rsatiladi
+</script>
+</body>
+</html>
